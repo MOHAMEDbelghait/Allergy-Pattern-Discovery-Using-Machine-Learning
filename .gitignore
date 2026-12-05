@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+
+# Data — keep large datasets and medical data out of Git
+data/raw/*
+data/processed/*
+data/transactions/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/transactions/.gitkeep
+*.csv
+*.parquet
+*.xlsx
+!data/raw/synthetic_*.csv
+
+# Model artifacts, experiment outputs, reports
+artifacts/*
+!artifacts/.gitkeep
+reports/*
+!reports/.gitkeep
+notebooks/.ipynb_checkpoints/
+
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
