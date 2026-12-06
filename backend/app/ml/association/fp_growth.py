@@ -16,6 +16,7 @@ def mine_fpgrowth_rules(
     min_confidence: float = 0.5,
     min_lift: float = 1.0,
     max_len: int | None = None,
+    low_memory: bool = True,
 ) -> list[dict[str, Any]]:
     """Mine association rules with the FP-Growth algorithm.
 
@@ -26,6 +27,7 @@ def mine_fpgrowth_rules(
         min_support=min_support,
         use_colnames=True,
         max_len=max_len,
+        low_memory=low_memory,
     )
     if frequent.empty:
         return []
