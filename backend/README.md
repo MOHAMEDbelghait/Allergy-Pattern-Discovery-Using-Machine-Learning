@@ -26,6 +26,23 @@ start.bat
 
 API docs: http://localhost:8000/docs
 
+## Preprocess the ACC dataset
+
+Put `allergenchipchallenge-data-corrected-final-hdh-sfa.csv` in `data/raw/`
+(git-ignored), then from `backend/`:
+
+```bash
+python -m app.preprocessing.allergen_pipeline
+```
+
+Writes to `data/processed/` (`clinical_features.csv`, `ige_clean.csv`,
+`positive_matrix.csv`, `x_cluster.csv`, `preprocessing_report.json`) and
+`data/transactions/` (`transactions_{isac_v1,isac_v2,alex,common}.csv`).
+Same rules as `notebooks/02_data_cleaning.ipynb`: positive = `value > 0.3`,
+`-1`/missing = unknown, complete-case transactions. In addition it merges
+isoform duplicates (Cor_a_1.*, Hev_b_6.*, Ole_e_7/_RUO) and splits
+multi-code clinical cells (`"1,3"`) into binary columns.
+
 ## Test
 
 ```bash
