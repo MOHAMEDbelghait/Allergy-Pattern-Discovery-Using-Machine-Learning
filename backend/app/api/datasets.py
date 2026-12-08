@@ -2,9 +2,9 @@
 
 from fastapi import APIRouter, Query
 
-from app.schemas.common import AssociationRulesResponse, DatasetMetadata, OverviewStats
+from app.schemas.common import DatasetMetadata, OverviewStats
 from app.services.dataset_registry import DatasetRegistry
-from app.services.results_service import list_association_rules, list_experiments
+from app.services.results_service import list_experiments
 
 router = APIRouter(tags=["datasets"])
 registry = DatasetRegistry()
@@ -33,16 +33,6 @@ def overview() -> OverviewStats:
             ),
         )
     return OverviewStats(total_datasets=len(found), datasets=found)
-
-
-@router.get("/association/rules", response_model=AssociationRulesResponse)
-def association_rules() -> AssociationRulesResponse:
-    """Association rules computed by persisted experiments.
-
-    Returns an explicit empty state when no experiments have been run —
-    results are never fabricated.
-    """
-    return list_association_rules()
 
 
 @router.get("/experiments")

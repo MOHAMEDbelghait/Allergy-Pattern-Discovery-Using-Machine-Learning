@@ -1,81 +1,86 @@
-import { api } from "@/lib/api";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { EmptyState } from "@/components/empty-state";
-import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from "@/components/ui/table";
+import { Disclaimer } from "@/components/disclaimer";
+import { api } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
 export default async function ExperimentsPage() {
-  const { experiments, total } = await api.experiments();
+  const { experiments, total } = await api.experiments().catch(() => ({
+    experiments: [],
+    total: 0,
+  }));
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-navy-900">Semi-Supervised Experiments</h1>
+        <h1 className="text-2xl font-semibold text-navy-900">Semi-Supervised Feasibility</h1>
         <p className="mt-1 text-sm text-slate-600">
-          Label Propagation, Label Spreading and Self-training experiments on
-          partially labelled data. Algorithm suitability is assessed per
-          dataset after inspecting labels.
+          Step 8 investigated whether label propagation, label spreading, or
+          self-training are valid on this dataset. Conclusion: not feasible as
+          a meaningful experiment — see below.
         </p>
       </div>
 
-      {total === 0 ? (
-        <EmptyState
-          state={{
-            empty: true,
-            message: "No experiments have been run yet.",
-            hint: "Experiments are executed via the backend ML modules and persisted as artifacts under artifacts/experiments.",
-          }}
-        />
-      ) : (
-        <Card>
-          <CardHeader>
-            <CardTitle>Experiment registry</CardTitle>
-            <CardDescription>{total} persisted experiment(s).</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Algorithm</TableHead>
-                  <TableHead>Dataset</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead>Type</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {experiments.map((e) => (
-                  <TableRow key={e.experiment_id}>
-                    <TableCell className="font-medium text-navy-900">{e.name}</TableCell>
-                    <TableCell>
-                      <Badge variant="outline">{e.algorithm}</Badge>
-                    </TableCell>
-                    <TableCell>{e.dataset}</TableCell>
-                    <TableCell>
-                      <Badge variant={e.status === "completed" ? "success" : "secondary"}>
-                        {e.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{new Date(e.created_at).toLocaleString()}</TableCell>
-                    <TableCell>
-                      {e.is_synthetic ? (
-                        <Badge variant="warning">synthetic</Badge>
-                      ) : (
-                        <Badge variant="secondary">real</Badge>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      )}
+      <Disclaimer />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Why semi-supervised learning was not run</CardTitle>
+          <CardDescription>
+            Evidence from the feasibility investigation (reports/semi_supervised_feasibility.md).
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3 text-sm text-slate-600">
+          <ul className="list-disc space-y-2 pl-5">
+            <li>
+              The <code>Sensitization</code> column is <strong>derived from the
+              allergen measurements themselves</strong> (IgE &gt; 0.3 kUA/L), not
+              an independent clinical outcome. Using allergen features to
+              predict it is target leakage — a circular experiment.
+            </li>
+            <li>
+              The real challenge outcomes (confirmed allergy diagnoses) were
+              distributed separately and are <strong>not in this dataset</strong>;
+              obtaining them requires contacting the study team.
+            </li>
+            <li>
+              There is no genuine unlabelled pool — every patient already has a
+              (derived) label, so semi-supervised methods would only simulate a
+              scenario that does not exist in the data.
+            </li>
+            <li>
+              Clinical-only features could predict the derived label without
+              leakage, but that measures a weak proxy, not allergy status.
+            </li>
+          </ul>
+          <p>
+            If diagnosis labels are obtained in the future, supervised
+            per-chip models become legitimate and semi-supervised learning may
+            be justified by genuinely missing outcomes.
+          </p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Experiment registry</CardTitle>
+          <CardDescription>
+            {total} persisted experiment(s) in <code>artifacts/experiments</code>.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {total === 0 ? (
+            <p className="text-sm text-slate-500">
+              No supervised/semi-supervised experiments have been run — by
+              design. The approved ML approach for this project is association
+              rule mining (Apriori and FP-Growth), whose results are shown in
+              the Association Explorer and Algorithm Comparison sections.
+            </p>
+          ) : (
+            <p className="text-sm text-slate-500">{total} experiment(s) recorded.</p>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

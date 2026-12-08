@@ -11,13 +11,14 @@ import {
   Microscope,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Disclaimer } from "@/components/disclaimer";
 
 const NAV = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
   { href: "/datasets", label: "Dataset Explorer", icon: Database },
-  { href: "/association", label: "Association Explorer", icon: Network },
-  { href: "/rules", label: "Rule Analysis", icon: Microscope },
-  { href: "/experiments", label: "Semi-Supervised", icon: FlaskConical },
+  { href: "/comparison", label: "Algorithm Comparison", icon: Network },
+  { href: "/association", label: "Association Explorer", icon: Microscope },
+  { href: "/experiments", label: "SSL Feasibility", icon: FlaskConical },
   { href: "/methodology", label: "Methodology", icon: BookOpen },
 ];
 
@@ -59,6 +60,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="border-t border-navy-700 p-4 text-[11px] leading-relaxed text-navy-300">
           Research tool only — not a medical diagnosis application.
           Association ≠ causation.
+        </div>
+        <div className="border-t border-navy-700 px-4 py-3">
+          <Disclaimer className="border-navy-600 bg-navy-800 text-navy-200 [&_svg]:text-amber-300" />
         </div>
       </aside>
 
